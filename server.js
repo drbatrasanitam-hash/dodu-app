@@ -1,5 +1,7 @@
 'use strict';
 
+const path = require('path');
+
 require('dotenv').config();
 
 const express = require('express');
@@ -95,14 +97,20 @@ const DB = {
 // Express setup
 const app = express();
 
-app.use(cors({
+app.use(cors({ origin: '*', methods: ['POST', 'GET', 'OPTIONS'], allowedHeaders: ['Content-Type'] }));
+app.use(express.json());
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+/*app.use(cors({
   origin: FRONTEND_ORIGIN,
   credentials: true,
   methods: ['POST','OPTIONS'],
   allowedHeaders: ['Content-Type']
 }));
 
-app.use(express.json());
+app.use(express.json());*/
 
 const ok  = (res,data)      => res.json({success:true,...data});
 const err = (res,msg,s=400) => res.status(s).json({success:false,message:msg});
