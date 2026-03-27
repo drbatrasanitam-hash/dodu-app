@@ -18,6 +18,30 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false },
 });
 
+(async () => {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        user_id SERIAL PRIMARY KEY,
+        explorer_name VARCHAR(50) NOT NULL,
+        mobile VARCHAR(15) UNIQUE NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        avatar VARCHAR(10) DEFAULT '🦁',
+        gender VARCHAR(10) DEFAULT 'other',
+        date_of_birth DATE,
+        today_seconds INT DEFAULT 0,
+        total_seconds INT DEFAULT 0,
+        last_time_date DATE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log("✅ PostgreSQL table ready");
+  } catch (e) {
+    console.error("❌ Table creation error:", e);
+  }
+})();
+
 // DB functions
 const DB = {
   async findByMobile(mobile) {
