@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZooVenture – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #87CEEB;
+    --sky-dark: #5aabcc;
+    --jungle-dark: #1a472a;
+    --jungle-mid: #2d6a4f;
+    --jungle-light: #52b788;
+    --grass: #40916c;
+    --sun: #FFD166;
+    --orange: #F4845F;
+    --pink: #FF6B9D;
+    --white: #FFFEF0;
+    --card-bg: rgba(255,254,240,0.96);
+    --text-dark: #2d2d2d;
+    --text-mid: #4a4a4a;
+    --water: #90e0ef;
+    --water-deep: #48cae4;
+    --brown: #8B5E3C;
+    --brown-light: #C68B59;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #4aa8d8 0%, #87CEEB 30%, #b8e4f7 50%, #c8f0c0 68%, #40916c 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== SCENE CANVAS ===== */
+  #sceneCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ===== FLOATING LEAVES ===== */
+  .leaf {
+    position: fixed; pointer-events: none; z-index: 2;
+    font-size: clamp(14px, 2.5vw, 20px);
+    opacity: 0.7;
+    animation: leafFall linear infinite;
+  }
+  .leaf:nth-child(1)  { left: 7%;  animation-duration: 12s; animation-delay: 0s;    }
+  .leaf:nth-child(2)  { left: 22%; animation-duration: 16s; animation-delay: -5s;   }
+  .leaf:nth-child(3)  { left: 50%; animation-duration: 10s; animation-delay: -2s;   }
+  .leaf:nth-child(4)  { left: 75%; animation-duration: 14s; animation-delay: -8s;   }
+  .leaf:nth-child(5)  { left: 88%; animation-duration: 11s; animation-delay: -3s;   }
+  @keyframes leafFall {
+    0%   { transform: translateY(-40px) rotate(0deg);   opacity: 0;   }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0;   }
+  }
+
+  /* ===== CARD ===== */
+  .card-wrap {
+    position: relative; z-index: 10;
+    width: clamp(300px, 90%, 440px);
+    padding: clamp(28px, 6vw, 48px) clamp(24px, 5vw, 44px);
+    background: var(--card-bg);
+    border-radius: 32px;
+    box-shadow:
+      0 12px 48px rgba(0,0,0,0.22),
+      0 0 0 6px rgba(255,255,255,0.7),
+      0 0 0 10px rgba(82,183,136,0.35);
+    text-align: center;
+    backdrop-filter: blur(6px);
+    animation: cardPop 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes cardPop {
+    from { transform: scale(0.7) translateY(40px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .card-wrap::before, .card-wrap::after {
+    content: '🌿'; position: absolute; font-size: 28px; opacity: 0.6;
+  }
+  .card-wrap::before { top: -14px; left: 10px; transform: rotate(-20deg); }
+  .card-wrap::after  { top: -14px; right: 10px; transform: rotate(20deg) scaleX(-1); }
+
+  .mascot {
+    font-size: clamp(52px, 10vw, 78px);
+    display: block;
+    margin: 0 auto 6px;
+    animation: mascotWiggle 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.18));
+  }
+  @keyframes mascotWiggle {
+    0%,100% { transform: rotate(-6deg) scale(1); }
+    50%      { transform: rotate(6deg)  scale(1.05); }
+  }
+
+  .brand-name {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(26px, 6vw, 38px);
+    background: linear-gradient(135deg, #F4845F, #FF6B9D, #FFD166);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .brand-sub {
+    font-size: clamp(12px, 2.5vw, 15px);
+    color: var(--jungle-mid);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: clamp(18px, 4vw, 28px);
+  }
+
+  .avatar-label {
+    font-weight: 800; font-size: 13px; color: var(--text-mid);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 8px; display: block;
+  }
+  .avatar-row {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: clamp(16px, 3vw, 24px);
+  }
+  .avatar-btn {
+    width: clamp(40px, 8vw, 52px); height: clamp(40px, 8vw, 52px);
+    border-radius: 50%; border: 3px solid #ddd;
+    background: #f5f5f0; font-size: clamp(20px, 4vw, 28px);
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .avatar-btn:hover  { transform: scale(1.15); border-color: var(--orange); }
+  .avatar-btn.active { border-color: var(--orange); background: #fff4ee; box-shadow: 0 0 0 3px rgba(244,132,95,0.3); transform: scale(1.12); }
+
+  .field { margin-bottom: clamp(12px, 2.5vw, 18px); text-align: left; }
+  .field label {
+    display: block; font-weight: 800; font-size: clamp(12px, 2.2vw, 14px);
+    color: var(--jungle-dark); margin-bottom: 6px; letter-spacing: 0.3px;
+  }
+  .field label .icon { margin-right: 5px; }
+
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%; padding: clamp(12px, 2.5vw, 15px) clamp(14px, 3vw, 18px);
+    padding-right: 44px;
+    border: 3px solid #d4e8d0;
+    border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(14px, 3vw, 17px);
+    font-weight: 700;
+    color: var(--text-dark);
+    background: #f7fff5;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    -webkit-appearance: none;
+  }
+  .input-wrap input::placeholder { color: #aac4a0; font-weight: 600; }
+  .input-wrap input:focus {
+    border-color: var(--orange);
+    background: #fffaf7;
+    box-shadow: 0 0 0 4px rgba(244,132,95,0.18);
+  }
+  .input-wrap input.error {
+    border-color: #e63946;
+    background: #fff5f5;
+    box-shadow: 0 0 0 3px rgba(230,57,70,0.12);
+    animation: shake 0.4s ease;
+  }
+  .input-wrap input.ok { border-color: #52b788; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+  .input-icon {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 18px; pointer-events: none;
+  }
+  .field-msg {
+    font-size: 12px; font-weight: 700; margin-top: 5px; min-height: 17px;
+    padding-left: 4px; display: flex; align-items: center; gap: 4px;
+  }
+  .field-msg.err { color: #e63946; }
+  .field-msg.ok  { color: #52b788; }
+
+  .reset-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 800; color: var(--orange);
+    cursor: pointer; background: none; border: none;
+    text-decoration: underline; text-underline-offset: 2px;
+    margin-top: 2px; padding: 0; font-family: 'Nunito', sans-serif;
+    transition: color 0.2s;
+  }
+  .reset-link:hover { color: #c0623f; }
+
+  .btn-enter {
+    width: 100%; margin-top: clamp(10px, 2vw, 16px);
+    padding: clamp(14px, 3vw, 18px);
+    background: linear-gradient(135deg, #F4845F 0%, #FF6B9D 100%);
+    color: white; border: none; border-radius: 18px;
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(16px, 3.5vw, 21px);
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(244,132,95,0.45), 0 3px 0 #c0623f;
+    transition: all 0.18s;
+    position: relative; overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-enter:hover  { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(244,132,95,0.5), 0 3px 0 #c0623f; }
+  .btn-enter:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(244,132,95,0.35), 0 1px 0 #c0623f; }
+
+  .btn-enter .ripple {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transform: scale(0); animation: rippleAnim 0.5s linear;
+    pointer-events: none;
+  }
+  @keyframes rippleAnim {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  /* ===== SUCCESS OVERLAY ===== */
+  .success-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 100; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .success-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .success-box {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 40px 36px;
+    text-align: center;
+    max-width: 340px; width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.6); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .success-box .big-emoji { font-size: 72px; margin-bottom: 12px; display: block; }
+  .success-box h2 {
+    font-family: 'Lilita One', cursive;
+    font-size: 26px;
+    background: linear-gradient(135deg, #F4845F, #FF6B9D);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 8px;
+  }
+  .success-box p { color: var(--text-mid); font-size: 15px; font-weight: 700; margin-bottom: 20px; }
+  .success-close {
+    padding: 12px 32px;
+    background: linear-gradient(135deg, #52b788, #2d6a4f);
+    color: white; border: none; border-radius: 14px;
+    font-family: 'Lilita One', cursive; font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(82,183,136,0.4), 0 3px 0 #1a5232;
+    transition: all 0.18s;
+  }
+  .success-close:hover { transform: translateY(-2px); }
+
+  .confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 101; }
+
+  @media (max-width: 480px) {
+    .card-wrap { padding: 24px 18px; }
+  }
+  @media (min-width: 900px) {
+    .card-wrap { width: 420px; }
+  }
+
+  /* ===== AUTH TABS ===== */
+  .auth-tabs {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    background: rgba(82,183,136,0.12);
+    border-radius: 14px; padding: 4px;
+  }
+  .auth-tab {
+    flex: 1; padding: 9px 6px;
+    border: none; border-radius: 11px;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: all 0.2s;
+    background: transparent; color: var(--jungle-mid);
+  }
+  .auth-tab.active {
+    background: linear-gradient(135deg, #F4845F, #FF6B9D);
+    color: white;
+    box-shadow: 0 3px 10px rgba(244,132,95,0.35);
+  }
+
+  /* ===== AUTH BANNER ===== */
+  .auth-banner {
+    display: none; margin-bottom: 12px;
+    padding: 10px 14px; border-radius: 12px;
+    font-size: 13px; font-weight: 800;
+    text-align: center; animation: fadeIn 0.3s ease;
+  }
+  .auth-banner.err  { display:block; background:#fff0f0; color:#e63946; border:2px solid #ffc9cc; }
+  .auth-banner.ok   { display:block; background:#f0fff6; color:#2d6a4f; border:2px solid #b7e4c7; }
+  .auth-banner.info { display:block; background:#fff9e6; color:#7a5c00; border:2px solid #ffe69c; }
+
+  /* ===== SPINNER ===== */
+  .spinner {
+    display:inline-block; width:16px; height:16px;
+    border:3px solid rgba(255,255,255,0.5);
+    border-top-color:#fff; border-radius:50%;
+    animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== AVATAR CAROUSEL ===== */
+  .avatar-carousel-wrap {
+    position: relative; margin-bottom: clamp(16px,3vw,24px);
+  }
+  .avatar-carousel-track-outer {
+    overflow: hidden; width: 100%;
+  }
+  .avatar-carousel-track {
+    display: flex; gap: 8px;
+    transition: transform 0.35s cubic-bezier(0.25,0.8,0.25,1);
+    will-change: transform;
+  }
+  .avatar-carousel-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg,#F4845F,#FF6B9D);
+    border: none; color: white; font-size: 13px; font-weight: 900;
+    cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(244,132,95,0.45);
+    transition: transform 0.15s, opacity 0.2s;
+    line-height: 1;
+  }
+  .avatar-carousel-arrow:hover { transform: translateY(-50%) scale(1.15); }
+  .avatar-carousel-arrow.disabled { opacity: 0.3; pointer-events: none; }
+  .avatar-carousel-arrow.left  { left: -14px; }
+  .avatar-carousel-arrow.right { right: -14px; }
+  .avatar-carousel-dots {
+    display: flex; justify-content: center; gap: 5px; margin-top: 6px;
+  }
+  .avatar-carousel-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #d4e8d0; transition: background 0.2s, transform 0.2s;
+  }
+  .avatar-carousel-dot.active { background: var(--orange); transform: scale(1.3); }
+
+  /* ===== GENDER PILLS ===== */
+  .gender-row {
+    display: flex; gap: 8px; margin-bottom: clamp(12px,2.5vw,18px);
+  }
+  .gender-pill {
+    flex: 1; padding: 10px 6px;
+    border: 3px solid #d4e8d0; border-radius: 14px;
+    background: #f7fff5; font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 800; color: var(--text-mid);
+    cursor: pointer; transition: all 0.2s; text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gender-pill:hover { border-color: var(--orange); background: #fff8f5; }
+  .gender-pill.active {
+    border-color: var(--orange); background: #fff4ee;
+    color: var(--orange); box-shadow: 0 0 0 3px rgba(244,132,95,0.18);
+  }
+
+  /* ===== TIME TRACKER WIDGET ===== */
+  #timeWidget {
+    position: fixed;
+    bottom: 16px; right: 16px;
+    z-index: 50;
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.18), 0 0 0 3px rgba(82,183,136,0.25);
+    min-width: 148px;
+    font-family: 'Nunito', sans-serif;
+    animation: cardPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    display: none;
+  }
+  #timeWidget.show { display: block; }
+  .tw-title {
+    font-family: 'Lilita One', cursive;
+    font-size: 11px; letter-spacing: 0.5px;
+    color: var(--jungle-mid); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tw-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 3px;
+  }
+  .tw-label {
+    font-size: 10px; font-weight: 800; color: var(--text-mid); white-space: nowrap;
+  }
+  .tw-val {
+    font-family: 'Lilita One', cursive;
+    font-size: 13px; color: var(--orange); letter-spacing: 0.5px; white-space: nowrap;
+  }
+  .tw-divider {
+    height: 1px; background: rgba(82,183,136,0.2); margin: 5px 0;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sceneCanvas"></canvas>
+
+<!-- Floating Leaves -->
+<span class="leaf">🍃</span>
+<span class="leaf">🌿</span>
+<span class="leaf">🍃</span>
+<span class="leaf">🌿</span>
+<span class="leaf">🍃</span>
+
+<!-- LOGIN CARD -->
+<div class="card-wrap">
+  <span class="mascot" id="mascot">🦁</span>
+  <div class="brand-name">DoDUVenture!</div>
+  <div class="brand-sub">🌿 Your adventure awaits! 🌿</div>
+
+  <!-- TAB SWITCHER -->
+  <div class="auth-tabs" id="authTabs">
+    <button class="auth-tab active" id="tabLogin"    onclick="switchTab('login')">🔑 Login</button>
+    <button class="auth-tab"        id="tabRegister" onclick="switchTab('register')">🌟 Register</button>
+  </div>
+
+  <!-- GLOBAL MESSAGE BAR -->
+  <div class="auth-banner" id="authBanner"></div>
+
+  <!-- ── REGISTER PANEL ── -->
+  <div id="panelRegister" style="display:none">
+
+    <!-- AVATAR CAROUSEL -->
+    <span class="avatar-label">Pick your DoDU!</span>
+    <div class="avatar-carousel-wrap">
+      <button class="avatar-carousel-arrow left disabled" id="carouselLeft" onclick="carouselScroll(-1)" aria-label="Previous avatars">&#8249;</button>
+      <div class="avatar-carousel-track-outer" id="carouselOuter">
+        <div class="avatar-carousel-track" id="carouselTrack">
+          <!-- Boy avatars -->
+          <button class="avatar-btn active" data-avatar="🦁" data-gender="boy"  aria-label="Lion"        onclick="pickAvatar(this,'🦁')">🦁</button>
+          <button class="avatar-btn"        data-avatar="🐯" data-gender="boy"  aria-label="Tiger"       onclick="pickAvatar(this,'🐯')">🐯</button>
+          <button class="avatar-btn"        data-avatar="🦊" data-gender="boy"  aria-label="Fox"         onclick="pickAvatar(this,'🦊')">🦊</button>
+          <button class="avatar-btn"        data-avatar="🐺" data-gender="boy"  aria-label="Wolf"        onclick="pickAvatar(this,'🐺')">🐺</button>
+          <button class="avatar-btn"        data-avatar="🦅" data-gender="boy"  aria-label="Eagle"       onclick="pickAvatar(this,'🦅')">🦅</button>
+          <button class="avatar-btn"        data-avatar="🐊" data-gender="boy"  aria-label="Crocodile"   onclick="pickAvatar(this,'🐊')">🐊</button>
+          <button class="avatar-btn"        data-avatar="🦈" data-gender="boy"  aria-label="Shark"       onclick="pickAvatar(this,'🦈')">🦈</button>
+          <button class="avatar-btn"        data-avatar="🐲" data-gender="boy"  aria-label="Dragon"      onclick="pickAvatar(this,'🐲')">🐲</button>
+          <!-- Girl avatars -->
+          <button class="avatar-btn"        data-avatar="🦋" data-gender="girl" aria-label="Butterfly"   onclick="pickAvatar(this,'🦋')">🦋</button>
+          <button class="avatar-btn"        data-avatar="🦄" data-gender="girl" aria-label="Unicorn"     onclick="pickAvatar(this,'🦄')">🦄</button>
+          <button class="avatar-btn"        data-avatar="🐬" data-gender="girl" aria-label="Dolphin"     onclick="pickAvatar(this,'🐬')">🐬</button>
+          <button class="avatar-btn"        data-avatar="🦩" data-gender="girl" aria-label="Flamingo"    onclick="pickAvatar(this,'🦩')">🦩</button>
+          <button class="avatar-btn"        data-avatar="🐨" data-gender="girl" aria-label="Koala"       onclick="pickAvatar(this,'🐨')">🐨</button>
+          <button class="avatar-btn"        data-avatar="🌸" data-gender="girl" aria-label="Blossom"     onclick="pickAvatar(this,'🌸')">🌸</button>
+          <button class="avatar-btn"        data-avatar="🦚" data-gender="girl" aria-label="Peacock"     onclick="pickAvatar(this,'🦚')">🦚</button>
+          <button class="avatar-btn"        data-avatar="🐙" data-gender="girl" aria-label="Octopus"     onclick="pickAvatar(this,'🐙')">🐙</button>
+          <!-- Common avatars -->
+          <button class="avatar-btn"        data-avatar="🐘" data-gender="any"  aria-label="Elephant"    onclick="pickAvatar(this,'🐘')">🐘</button>
+          <button class="avatar-btn"        data-avatar="🦒" data-gender="any"  aria-label="Giraffe"     onclick="pickAvatar(this,'🦒')">🦒</button>
+          <button class="avatar-btn"        data-avatar="🐒" data-gender="any"  aria-label="Monkey"      onclick="pickAvatar(this,'🐒')">🐒</button>
+          <button class="avatar-btn"        data-avatar="🦓" data-gender="any"  aria-label="Zebra"       onclick="pickAvatar(this,'🦓')">🦓</button>
+          <button class="avatar-btn"        data-avatar="🐸" data-gender="any"  aria-label="Frog"        onclick="pickAvatar(this,'🐸')">🐸</button>
+          <button class="avatar-btn"        data-avatar="🦜" data-gender="any"  aria-label="Parrot"      onclick="pickAvatar(this,'🦜')">🦜</button>
+          <button class="avatar-btn"        data-avatar="🐢" data-gender="any"  aria-label="Turtle"      onclick="pickAvatar(this,'🐢')">🐢</button>
+          <button class="avatar-btn"        data-avatar="🦔" data-gender="any"  aria-label="Hedgehog"    onclick="pickAvatar(this,'🦔')">🦔</button>
+        </div>
+      </div>
+      <button class="avatar-carousel-arrow right" id="carouselRight" onclick="carouselScroll(1)" aria-label="Next avatars">&#8250;</button>
+    </div>
+    <div class="avatar-carousel-dots" id="carouselDots"></div>
+
+    <!-- GENDER SELECTION -->
+    <div class="field" style="margin-top:4px">
+      <label><span class="icon">🧒</span> Child's Gender</label>
+      <div class="gender-row" id="genderRow">
+        <button class="gender-pill" data-gender="boy"    onclick="pickGender(this)">👦 Boy</button>
+        <button class="gender-pill" data-gender="girl"   onclick="pickGender(this)">👧 Girl</button>
+        <button class="gender-pill" data-gender="other"  onclick="pickGender(this)">🌈 Other</button>
+      </div>
+      <div class="field-msg" id="gender-msg"></div>
+    </div>
+
+    <!-- DATE OF BIRTH -->
+    <div class="field">
+      <label for="reg-dob"><span class="icon">🎂</span> Date of Birth</label>
+      <div class="input-wrap">
+        <input type="date" id="reg-dob" max="" autocomplete="bday"
+          style="padding-right:14px"
+          oninput="validateDOB()" />
+        <span class="input-icon">🎂</span>
+      </div>
+      <div class="field-msg" id="dob-msg"></div>
+    </div>
+
+    <!-- EXPLORER NAME -->
+    <div class="field">
+      <label for="reg-username"><span class="icon">🏷️</span> Explorer Name</label>
+      <div class="input-wrap">
+        <input type="text" id="reg-username" placeholder="e.g. BraveLion99" maxlength="24" autocomplete="off" oninput="liveCheckReg('username')" />
+        <span class="input-icon" id="username-icon">✏️</span>
+      </div>
+      <div class="field-msg" id="username-msg"></div>
+      <button class="reset-link" onclick="resetUsername()" type="button">⟳ Reset name</button>
+    </div>
+
+    <!-- MOBILE -->
+    <div class="field">
+      <label for="reg-mobile"><span class="icon">📱</span> Parent's Mobile Number</label>
+      <div class="input-wrap">
+        <input type="tel" id="reg-mobile" placeholder="10-digit number" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" oninput="filterDigits(this); liveCheckReg('mobile')" />
+        <span class="input-icon" id="mobile-icon">📱</span>
+      </div>
+      <div class="field-msg" id="mobile-msg"></div>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="field">
+      <label for="reg-password"><span class="icon">🔒</span> Create Password</label>
+      <div class="input-wrap">
+        <input type="password" id="reg-password" placeholder="Min 6 characters" maxlength="32" autocomplete="new-password" />
+        <span class="input-icon">🔒</span>
+      </div>
+      <div class="field-msg" id="reg-pass-msg"></div>
+    </div>
+
+    <button class="btn-enter" id="regBtn" onclick="handleRegister(event)" type="button">
+      🌟 Create Account
+    </button>
+    <p style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--jungle-mid)">
+      Already have an account? <button class="reset-link" onclick="switchTab('login')" type="button">Login 🔑</button>
+    </p>
+  </div>
+
+  <!-- ── LOGIN PANEL ── -->
+  <div id="panelLogin">
+    <div class="field">
+      <label for="login-mobile"><span class="icon">📱</span> Parent's Mobile Number</label>
+      <div class="input-wrap">
+        <input type="tel" id="login-mobile" placeholder="10-digit number" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" oninput="filterDigits(this)" />
+        <span class="input-icon">📱</span>
+      </div>
+      <div class="field-msg" id="login-mobile-msg"></div>
+    </div>
+    <div class="field">
+      <label for="login-password"><span class="icon">🔒</span> Password</label>
+      <div class="input-wrap">
+        <input type="password" id="login-password" placeholder="Your password" maxlength="32" autocomplete="current-password" />
+        <span class="input-icon">🔒</span>
+      </div>
+      <div class="field-msg" id="login-pass-msg"></div>
+      <button class="reset-link" onclick="switchTab('forgot')" type="button">🔑 Forgot Password?</button>
+    </div>
+    <button class="btn-enter" id="enterBtn" onclick="handleLogin(event)" type="button">
+      🚀 Let's Go!
+    </button>
+    <p style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--jungle-mid)">
+      New explorer? <button class="reset-link" onclick="switchTab('register')" type="button">Register here 🌟</button>
+    </p>
+  </div>
+
+  <!-- ── FORGOT PASSWORD PANEL ── -->
+  <div id="panelForgot" style="display:none">
+    <p style="font-size:13px;font-weight:700;color:var(--text-mid);margin-bottom:14px;text-align:center">Enter your registered mobile and a new password.</p>
+    <div class="field">
+      <label for="forgot-mobile"><span class="icon">📱</span> Registered Mobile Number</label>
+      <div class="input-wrap">
+        <input type="tel" id="forgot-mobile" placeholder="10-digit number" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" oninput="filterDigits(this)" />
+        <span class="input-icon">📱</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="forgot-password"><span class="icon">🔒</span> New Password</label>
+      <div class="input-wrap">
+        <input type="password" id="forgot-password" placeholder="Min 6 characters" maxlength="32" autocomplete="new-password" />
+        <span class="input-icon">🔒</span>
+      </div>
+      <div class="field-msg" id="forgot-pass-msg"></div>
+    </div>
+    <button class="btn-enter" onclick="handleForgotPassword(event)" type="button">🔄 Reset Password</button>
+    <p style="text-align:center;margin-top:10px">
+      <button class="reset-link" onclick="switchTab('login')" type="button">← Back to Login</button>
+    </p>
+  </div>
+
+  <!-- ── PROFILE PANEL (shown after login) ── -->
+  <div id="panelProfile" style="display:none">
+    <div style="text-align:center;margin-bottom:14px">
+      <span id="profile-avatar" style="font-size:48px">🦁</span>
+      <div style="font-family:'Lilita One',cursive;font-size:20px;color:var(--jungle-dark);margin-top:6px" id="profile-welcome">Welcome!</div>
+      <div style="font-size:12px;color:var(--text-mid);font-weight:700" id="profile-mobile-display"></div>
+    </div>
+    <div class="field">
+      <label for="profile-username"><span class="icon">🏷️</span> Explorer Name</label>
+      <div class="input-wrap">
+        <input type="text" id="profile-username" placeholder="Explorer Name" maxlength="24" autocomplete="off" />
+        <span class="input-icon">✏️</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="profile-password"><span class="icon">🔒</span> New Password <span style="font-weight:600;font-size:11px">(leave blank to keep current)</span></label>
+      <div class="input-wrap">
+        <input type="password" id="profile-password" placeholder="Leave blank to keep current" maxlength="32" autocomplete="new-password" />
+        <span class="input-icon">🔒</span>
+      </div>
+      <div class="field-msg" id="profile-update-msg"></div>
+    </div>
+    <button class="btn-enter" onclick="handleProfileUpdate(event)" type="button" style="background:linear-gradient(135deg,#52b788 0%,#2d6a4f 100%);box-shadow:0 6px 20px rgba(82,183,136,0.45),0 3px 0 #1a5232">
+      💾 Save Changes
+    </button>
+    <p style="text-align:center;margin-top:10px">
+      <button class="reset-link" onclick="handleLogout()" type="button" style="color:#e63946">🚪 Logout</button>
+    </p>
+  </div>
+</div>
+
+<!-- TIME TRACKER WIDGET -->
+<div id="timeWidget">
+  <div class="tw-title">⏱️ Time Explorer</div>
+  <div class="tw-row">
+    <span class="tw-label">Today</span>
+    <span class="tw-val" id="tw-today">0m 0s</span>
+  </div>
+  <div class="tw-divider"></div>
+  <div class="tw-row">
+    <span class="tw-label">Total</span>
+    <span class="tw-val" id="tw-total">0m 0s</span>
+  </div>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <span class="big-emoji" id="successEmoji">🎉</span>
+    <h2 id="successTitle">Yay! Welcome!</h2>
+    <p id="successMsg">Get ready for your wild adventure!</p>
+    <button class="success-close" onclick="closeSuccess()">🌟 Let's Play!</button>
+  </div>
+</div>
+
+<canvas class="confetti" id="confettiCanvas"></canvas>
+
+<script>
+// =============================================
+//  SCENE CANVAS – Realistic Animations
+// =============================================
+(function() {
+  const canvas = document.getElementById('sceneCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const W = () => canvas.width;
+  const H = () => canvas.height;
+
+  /* ---- CLOUDS ---- */
+  const cloudDefs = [
+    { xFrac: 0.05, yFrac: 0.06, w: 100, speed: 0.00014 },
+    { xFrac: 0.35, yFrac: 0.11, w: 130, speed: 0.00009 },
+    { xFrac: 0.70, yFrac: 0.07, w: 82,  speed: 0.00011 },
+    { xFrac: 0.55, yFrac: 0.16, w: 90,  speed: 0.00007 },
+  ];
+  const clouds = cloudDefs.map(d => ({ x: d.xFrac * window.innerWidth, yFrac: d.yFrac, w: d.w, speed: d.speed }));
+
+  function drawCloud(x, y, w) {
+    const h = w * 0.34;
+    ctx.fillStyle = 'rgba(255,255,255,0.90)';
+    ctx.beginPath(); ctx.ellipse(x, y, w/2, h/2, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x - w*0.18, y - h*0.42, w*0.28, h*0.62, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + w*0.10, y - h*0.36, w*0.23, h*0.52, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + w*0.29, y - h*0.10, w*0.18, h*0.40, 0, 0, Math.PI*2); ctx.fill();
+  }
+
+  /* ---- SUN ---- */
+  function drawSun(t) {
+    const sx = W() * 0.88, sy = H() * 0.09;
+    const r = 38 + Math.sin(t * 0.001) * 2.5;
+    const grd = ctx.createRadialGradient(sx, sy, r*0.25, sx, sy, r*1.5);
+    grd.addColorStop(0, '#FFE566');
+    grd.addColorStop(0.55, '#FFD166');
+    grd.addColorStop(1, 'rgba(255,209,102,0)');
+    ctx.beginPath(); ctx.arc(sx, sy, r * 1.5, 0, Math.PI*2);
+    ctx.fillStyle = grd; ctx.fill();
+  }
+
+  /* ---- GROUND ---- */
+  function drawGround() {
+    const gy = H() * 0.63;
+    ctx.fillStyle = '#2d6a4f';
+    ctx.beginPath(); ctx.ellipse(W()*0.21, gy+12, W()*0.33, H()*0.23, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#40916c';
+    ctx.beginPath(); ctx.ellipse(W()*0.79, gy+12, W()*0.25, H()*0.19, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#52b788';
+    ctx.beginPath(); ctx.ellipse(W()*0.50, gy+12, W()*0.19, H()*0.15, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#3a7d44';
+    ctx.fillRect(0, gy + H()*0.08, W(), H()*0.4);
+    ctx.fillStyle = '#2d5a27';
+    ctx.fillRect(0, gy + H()*0.19, W(), H()*0.4);
+  }
+
+  /* ---- TREES ---- */
+  function drawTree(x, y, scale) {
+    ctx.fillStyle = '#8B5E3C';
+    ctx.fillRect(x - 9*scale, y, 18*scale, 48*scale);
+    const layers = [
+      { w: 66*scale, h: 54*scale, c: '#1a472a' },
+      { w: 54*scale, h: 45*scale, c: '#2d6a4f' },
+      { w: 40*scale, h: 34*scale, c: '#52b788' },
+    ];
+    let ly = y - 22*scale;
+    layers.forEach(l => {
+      ctx.beginPath();
+      ctx.moveTo(x, ly - l.h);
+      ctx.lineTo(x - l.w/2, ly);
+      ctx.lineTo(x + l.w/2, ly);
+      ctx.closePath();
+      ctx.fillStyle = l.c; ctx.fill();
+      ly -= l.h * 0.55;
+    });
+  }
+
+  /* ---- WATERFALL ---- */
+  function drawWaterfall(t) {
+    const wx = W()*0.93, wy = H()*0.29, wh = H()*0.30;
+    ctx.fillStyle = '#7b5e3a';
+    ctx.beginPath(); ctx.ellipse(wx, wy, 24, 11, 0, 0, Math.PI*2); ctx.fill();
+    const grad = ctx.createLinearGradient(wx, wy+10, wx, wy+wh);
+    grad.addColorStop(0, 'rgba(144,224,239,0.92)');
+    grad.addColorStop(0.6, 'rgba(72,202,228,0.72)');
+    grad.addColorStop(1, 'rgba(0,150,199,0.2)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(wx-9, wy+10, 18, wh);
+    for (let i = 0; i < 6; i++) {
+      const sy = wy+10 + (t * 0.09 + i * wh/6) % wh;
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.fillRect(wx - 4 + i*3, sy, 3, 14);
+    }
+    const pg = ctx.createRadialGradient(wx, wy+wh+16, 2, wx, wy+wh+16, 30);
+    pg.addColorStop(0, 'rgba(72,202,228,0.72)');
+    pg.addColorStop(1, 'rgba(144,224,239,0)');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.ellipse(wx, wy+wh+16, 30, 13, 0, 0, Math.PI*2); ctx.fill();
+  }
+
+  /* ======================================================
+     BIRD CLASS — fully drawn with flapping wings & feathers
+  ====================================================== */
+  class Bird {
+    constructor(x, y, size, speed, dir, phaseOffset) {
+      this.x = x; this.baseY = y; this.y = y;
+      this.size = size; this.speed = speed; this.dir = dir;
+      this.flapPhase = phaseOffset;
+      this.wobble = Math.random() * Math.PI * 2;
+      this.flapRate = 0.13 + Math.random() * 0.07;
+      this.color = { body: '#2c3e50', wing: '#34495e', wingInner: '#4a6785', beak: '#e67e22' };
+    }
+    update() {
+      this.x += this.speed * this.dir;
+      this.flapPhase += this.flapRate;
+      this.wobble += 0.022;
+      this.y = this.baseY + Math.sin(this.wobble) * 14;
+      if (this.dir > 0 && this.x > W() + 100) { this.x = -100; this.baseY = H() * (0.06 + Math.random()*0.20); }
+      if (this.dir < 0 && this.x < -100)       { this.x = W() + 100; this.baseY = H() * (0.06 + Math.random()*0.20); }
+    }
+    draw() {
+      const flapAngle = Math.sin(this.flapPhase) * 0.62;
+      const s = this.size;
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      if (this.dir < 0) ctx.scale(-1, 1);
+
+      // body
+      ctx.fillStyle = this.color.body;
+      ctx.beginPath(); ctx.ellipse(0, 0, s*1.5, s*0.52, 0, 0, Math.PI*2); ctx.fill();
+
+      // tail feathers
+      ctx.fillStyle = this.color.body;
+      [-0.25, 0, 0.25].forEach(a => {
+        ctx.save(); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(-s*1.1, s*0.1); ctx.lineTo(-s*2.1, -s*0.3 + a*s); ctx.lineTo(-s*1.6, s*0.5); ctx.fill();
+        ctx.restore();
+      });
+
+      // upper wing — flaps
+      ctx.save(); ctx.translate(-s*0.2, -s*0.1); ctx.rotate(-flapAngle);
+      ctx.fillStyle = this.color.wing;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-s*0.4, -s*2.0, s*1.1, -s*2.4, s*1.5, -s*0.5);
+      ctx.bezierCurveTo(s*0.7, -s*0.2, 0, 0, 0, 0);
+      ctx.fill();
+      // primary feathers
+      ctx.fillStyle = this.color.body;
+      for (let i = 0; i < 5; i++) {
+        const fx = s * (0.15 + i * 0.28);
+        const fy = -s * (1.5 + Math.sin(i * 0.9) * 0.3 + Math.abs(flapAngle) * 0.5);
+        ctx.beginPath(); ctx.ellipse(fx, fy, s*0.07, s*0.32, -0.25 + i*0.12, 0, Math.PI*2); ctx.fill();
+      }
+      // secondary feathers (inner)
+      ctx.fillStyle = this.color.wingInner;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(s*0.3, -s*1.0, s*1.0, -s*1.1, s*1.2, -s*0.5);
+      ctx.bezierCurveTo(s*0.7, -s*0.1, 0, 0, 0, 0);
+      ctx.fill();
+      ctx.restore();
+
+      // lower wing (trailing — subtle)
+      ctx.save(); ctx.translate(-s*0.4, s*0.15); ctx.rotate(flapAngle * 0.35);
+      ctx.fillStyle = 'rgba(44,62,80,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.bezierCurveTo(s*0.4, s*0.9, s*1.3, s*1.0, s*1.3, s*0.4);
+      ctx.bezierCurveTo(s*0.6, s*0.1, 0, 0, 0, 0);
+      ctx.fill();
+      ctx.restore();
+
+      // head
+      ctx.fillStyle = this.color.body;
+      ctx.beginPath(); ctx.arc(s*1.2, -s*0.22, s*0.48, 0, Math.PI*2); ctx.fill();
+
+      // beak
+      ctx.fillStyle = this.color.beak;
+      ctx.beginPath(); ctx.moveTo(s*1.62, -s*0.22); ctx.lineTo(s*2.2, -s*0.08); ctx.lineTo(s*1.62, s*0.02); ctx.fill();
+      // beak line
+      ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(s*1.62, -s*0.10); ctx.lineTo(s*2.18, -s*0.08); ctx.stroke();
+
+      // eye
+      ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(s*1.36, -s*0.32, s*0.14, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111';  ctx.beginPath(); ctx.arc(s*1.39, -s*0.32, s*0.08, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(s*1.42, -s*0.35, s*0.04, 0, Math.PI*2); ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  /* ======================================================
+     ROAMING ANIMAL CLASS — lion, elephant, zebra with legs
+  ====================================================== */
+  class RoamingAnimal {
+    constructor(type, xFrac, yFrac, dir, speed) {
+      this.type = type;
+      this.xFrac = xFrac; this.yFrac = yFrac;
+      this.x = xFrac * window.innerWidth;
+      this.y = yFrac * window.innerHeight;
+      this.dir = dir; this.speed = speed;
+      this.legPhase = Math.random() * Math.PI * 2;
+      this.pauseTimer = 0; this.pausing = false;
+      this.breathPhase = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.breathPhase += 0.025;
+      const cw = canvas.width, ch = canvas.height;
+      this.y = this.yFrac * ch;
+      if (this.pausing) {
+        this.pauseTimer--;
+        if (this.pauseTimer <= 0) { this.pausing = false; }
+        return;
+      }
+      this.x += this.speed * this.dir;
+      this.legPhase += 0.09;
+      if (Math.random() < 0.004) {
+        this.pausing = true;
+        this.pauseTimer = 50 + Math.floor(Math.random() * 100);
+        if (Math.random() < 0.45) this.dir *= -1;
+      }
+      if (this.x > cw * 0.92) this.dir = -1;
+      if (this.x < cw * 0.08) this.dir =  1;
+    }
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      if (this.dir < 0) ctx.scale(-1, 1);
+      if (this.type === 'lion')     this.drawLion();
+      if (this.type === 'elephant') this.drawElephant();
+      if (this.type === 'zebra')    this.drawZebra();
+      ctx.restore();
+    }
+
+    drawLion() {
+      const lp = this.legPhase;
+      const ls = this.pausing ? 0 : Math.sin(lp) * 7;
+      const breath = Math.sin(this.breathPhase) * 0.8;
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.ellipse(0, 38, 30, 6, 0, 0, Math.PI*2); ctx.fill();
+      // back legs
+      ctx.fillStyle = '#b87c30';
+      ctx.beginPath(); ctx.ellipse(-14, 26 + ls, 5, 14, 0.15, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-22, 26 - ls, 5, 14, -0.15, 0, Math.PI*2); ctx.fill();
+      // paws back
+      ctx.fillStyle = '#c98b40';
+      ctx.beginPath(); ctx.ellipse(-14, 38 + ls, 6, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-22, 38 - ls, 6, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      // body
+      ctx.fillStyle = '#d4a843';
+      ctx.beginPath(); ctx.ellipse(0, 12 - breath, 30, 15 + breath, 0, 0, Math.PI*2); ctx.fill();
+      // belly lighter
+      ctx.fillStyle = '#e8c170';
+      ctx.beginPath(); ctx.ellipse(2, 16, 20, 10, 0.1, 0, Math.PI*2); ctx.fill();
+      // tail
+      ctx.strokeStyle = '#b87c30'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-28, 10); ctx.bezierCurveTo(-44, 2, -46, -14, -38, -18); ctx.stroke();
+      ctx.fillStyle = '#7a4e20'; ctx.beginPath(); ctx.arc(-38, -20, 6, 0, Math.PI*2); ctx.fill();
+      // front legs
+      ctx.fillStyle = '#c68b3c';
+      ctx.beginPath(); ctx.ellipse(12, 26 - ls, 5, 13, 0.1, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, 26 + ls, 5, 13, -0.1, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#d4a843';
+      ctx.beginPath(); ctx.ellipse(12, 37 - ls, 6, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, 37 + ls, 6, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      // mane
+      const maneColors = ['#6b3e0f','#7a4e20','#8B5E3C','#7a4e20','#6b3e0f'];
+      maneColors.forEach((c, i) => {
+        ctx.fillStyle = c;
+        const a = (i / maneColors.length) * Math.PI * 2;
+        ctx.beginPath(); ctx.ellipse(20 + Math.cos(a)*16, 0 + Math.sin(a)*14, 10, 8, a, 0, Math.PI*2); ctx.fill();
+      });
+      ctx.fillStyle = '#5a3210';
+      ctx.beginPath(); ctx.ellipse(20, 0, 17, 15, 0, 0, Math.PI*2); ctx.fill();
+      // head
+      ctx.fillStyle = '#d4a843';
+      ctx.beginPath(); ctx.ellipse(24, -1, 15, 14, 0.15, 0, Math.PI*2); ctx.fill();
+      // ears
+      ctx.fillStyle = '#c68b3c';
+      ctx.beginPath(); ctx.ellipse(15, -12, 5, 4, -0.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(26, -13, 5, 4, 0.3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#e8b06a';
+      ctx.beginPath(); ctx.ellipse(15, -12, 3, 2.5, -0.5, 0, Math.PI*2); ctx.fill();
+      // snout
+      ctx.fillStyle = '#c08040';
+      ctx.beginPath(); ctx.ellipse(32, 3, 8, 6, 0.2, 0, Math.PI*2); ctx.fill();
+      // eyes
+      ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(27, -3, 3.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111';   ctx.beginPath(); ctx.arc(27, -3, 2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(28.2, -4.2, 0.9, 0, Math.PI*2); ctx.fill();
+      // nose
+      ctx.fillStyle = '#7a3a10'; ctx.beginPath(); ctx.ellipse(34, 1, 3.5, 2.5, 0, 0, Math.PI*2); ctx.fill();
+      // whisker dots
+      ctx.fillStyle = '#555';
+      [[28,4],[30,6],[28,8]].forEach(([wx,wy]) => { ctx.beginPath(); ctx.arc(wx,wy,0.8,0,Math.PI*2); ctx.fill(); });
+    }
+
+    drawElephant() {
+      const lp = this.legPhase;
+      const ls = this.pausing ? 0 : Math.sin(lp) * 5;
+      const breath = Math.sin(this.breathPhase) * 1;
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.ellipse(0, 38, 36, 7, 0, 0, Math.PI*2); ctx.fill();
+      // legs
+      ctx.fillStyle = '#6a7a8a';
+      ctx.fillRect(-26, 16, 12, 20); ctx.fillRect(-10, 16 + ls, 12, 20);
+      ctx.fillRect(6,  16 - ls, 12, 20); ctx.fillRect(22, 16, 12, 20);
+      // toenails
+      ctx.fillStyle = '#ccc';
+      [[-26,-10,6,22],[-10+ls,-10+ls,6+ls,22]].forEach(pair => {});
+      [-24,-8,8,24].forEach(lx => {
+        ctx.fillStyle = '#bbb';
+        for (let t2=0;t2<3;t2++) { ctx.beginPath(); ctx.arc(lx+t2*3,37,2,0,Math.PI*2); ctx.fill(); }
+      });
+      // body
+      ctx.fillStyle = '#7a8896';
+      ctx.beginPath(); ctx.ellipse(0, 5 - breath*0.5, 34, 21 + breath, 0, 0, Math.PI*2); ctx.fill();
+      // skin texture lines
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 1.5;
+      [-20,-8,6,18].forEach(sx => {
+        ctx.beginPath(); ctx.moveTo(sx, -12); ctx.bezierCurveTo(sx-4, 0, sx-2, 14, sx+2, 20); ctx.stroke();
+      });
+      // tail
+      ctx.strokeStyle = '#5a6672'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-32, 5); ctx.bezierCurveTo(-46, -2, -48, 10, -44, 18); ctx.stroke();
+      ctx.fillStyle = '#444'; ctx.beginPath(); ctx.ellipse(-44,20,4,6,0.3,0,Math.PI*2); ctx.fill();
+      // head
+      ctx.fillStyle = '#8a9aaa';
+      ctx.beginPath(); ctx.ellipse(32, -7, 20, 18, 0, 0, Math.PI*2); ctx.fill();
+      // forehead bulge
+      ctx.fillStyle = '#96a8b8';
+      ctx.beginPath(); ctx.ellipse(28, -14, 14, 10, -0.2, 0, Math.PI*2); ctx.fill();
+      // ear
+      ctx.fillStyle = '#6a7a8a';
+      ctx.beginPath(); ctx.ellipse(18, -6, 12, 20, -0.15, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#c87575';
+      ctx.beginPath(); ctx.ellipse(19, -6, 8, 14, -0.15, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#8a9aaa';
+      ctx.beginPath(); ctx.ellipse(20, -7, 5, 10, -0.15, 0, Math.PI*2); ctx.fill();
+      // trunk
+      const trunkSwing = this.pausing ? Math.sin(Date.now()*0.002) * 10 : Math.sin(lp * 0.4) * 5;
+      ctx.strokeStyle = '#8a9aaa'; ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(46, -4); ctx.bezierCurveTo(55, 12 + trunkSwing, 52, 26 + trunkSwing, 48, 34 + trunkSwing); ctx.stroke();
+      ctx.lineCap = 'butt';
+      // trunk tip / nostrils
+      ctx.fillStyle = '#7a8896';
+      ctx.beginPath(); ctx.ellipse(48, 35 + trunkSwing, 6, 4, 0.2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#555';
+      ctx.beginPath(); ctx.arc(46, 34+trunkSwing, 2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(50, 34+trunkSwing, 2, 0, Math.PI*2); ctx.fill();
+      // tusk
+      ctx.strokeStyle = '#fffde0'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(42, 1); ctx.bezierCurveTo(56, 6, 58, 14, 54, 20); ctx.stroke();
+      // eye
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(36, -10, 4, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(36, -10, 2.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(37.2,-11.2,1,0,Math.PI*2); ctx.fill();
+    }
+
+    drawZebra() {
+      const lp = this.legPhase;
+      const ls = this.pausing ? 0 : Math.sin(lp) * 7;
+      const breath = Math.sin(this.breathPhase) * 0.8;
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.ellipse(0, 40, 28, 5, 0, 0, Math.PI*2); ctx.fill();
+      // legs
+      ctx.fillStyle = '#f0f0e8';
+      ctx.fillRect(-20, 16, 8, 22); ctx.fillRect(-8, 16 + ls, 8, 22);
+      ctx.fillRect(6, 16 - ls, 8, 22); ctx.fillRect(18, 16, 8, 22);
+      // leg stripes
+      ctx.fillStyle = '#222';
+      [-20,-8,6,18].forEach(lx => {
+        [18,24,30].forEach(ly => { ctx.fillRect(lx, ly, 8, 2.5); });
+      });
+      // hooves
+      ctx.fillStyle = '#444';
+      [-20,-8,6,18].forEach(lx => { ctx.fillRect(lx, 36, 8, 4); });
+      // body
+      ctx.fillStyle = '#f5f5f0';
+      ctx.beginPath(); ctx.ellipse(0, 7 - breath*0.4, 28, 16 + breath, 0, 0, Math.PI*2); ctx.fill();
+      // body stripes
+      ctx.fillStyle = '#222';
+      const stripeX = [-18,-10,-2,6,14,20];
+      stripeX.forEach((sx, i) => {
+        ctx.save(); ctx.translate(sx, 0);
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-3 + i%2*2, 18); ctx.lineWidth = 3.5; ctx.strokeStyle = '#222'; ctx.stroke();
+        ctx.restore();
+      });
+      // neck
+      ctx.fillStyle = '#f5f5f0';
+      ctx.beginPath(); ctx.moveTo(20, -5); ctx.lineTo(30, -24); ctx.lineTo(38, -22); ctx.lineTo(28, -3); ctx.fill();
+      // neck stripes
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
+      [22,26,30,34].forEach((nx, i) => {
+        ctx.beginPath(); ctx.moveTo(nx, -6 + i*2); ctx.lineTo(nx+2, -6+i*2+10); ctx.stroke();
+      });
+      // mane
+      ctx.fillStyle = '#222';
+      ctx.beginPath(); ctx.moveTo(22,-22); ctx.lineTo(36,-34); ctx.lineTo(38,-28); ctx.lineTo(35,-22); ctx.fill();
+      // tail
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-26, 3); ctx.bezierCurveTo(-38, -5, -40, 6, -36, 14); ctx.stroke();
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.ellipse(-36,16,4,6,0.2,0,Math.PI*2); ctx.fill();
+      // head
+      ctx.fillStyle = '#f5f5f0';
+      ctx.beginPath(); ctx.ellipse(36, -24, 13, 10, 0.3, 0, Math.PI*2); ctx.fill();
+      // head stripes
+      ctx.fillStyle = '#222';
+      [[30,-32,36,-18],[35,-32,40,-20]].forEach(([x1,y1,x2,y2]) => {
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineWidth=3; ctx.stroke();
+      });
+      // eye
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(41,-25,3.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(41,-25,2,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(42,-26,0.9,0,Math.PI*2); ctx.fill();
+      // nostril
+      ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(46,-21,3,0,Math.PI); ctx.stroke();
+      // ears
+      ctx.fillStyle = '#f5f5f0';
+      ctx.beginPath(); ctx.ellipse(30,-33,4,6,0.2,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(38,-35,4,6,-0.1,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#ffb3b3';
+      ctx.beginPath(); ctx.ellipse(30,-33,2,4,0.2,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(38,-35,2,4,-0.1,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  /* ---- MONKEY (swinging) ---- */
+  class Monkey {
+    constructor(xFrac, yFrac) {
+      this.xFrac = xFrac; this.yFrac = yFrac;
+      this.angle = 0; this.angDir = 1;
+      this.ropeLen = 80;
+      this.armPhase = 0;
+    }
+    update() {
+      this.angle += 0.012 * this.angDir;
+      if (this.angle > 0.58 || this.angle < -0.58) this.angDir *= -1;
+      this.armPhase += 0.04;
+    }
+    draw() {
+      const ax = this.xFrac * W(), ay = this.yFrac * H();
+      const rx = ax + Math.sin(this.angle) * this.ropeLen;
+      const ry = ay + this.ropeLen * (1 - Math.cos(this.angle));
+      ctx.strokeStyle = '#7a4e20'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(rx, ry); ctx.stroke();
+      ctx.save(); ctx.translate(rx, ry);
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.10)';
+      ctx.beginPath(); ctx.ellipse(0, 55, 16, 4, 0, 0, Math.PI*2); ctx.fill();
+      // tail
+      ctx.strokeStyle = '#8B5E3C'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(2, 12); ctx.bezierCurveTo(20, 18, 24, 34, 14, 38); ctx.stroke();
+      // body
+      ctx.fillStyle = '#8B5E3C';
+      ctx.beginPath(); ctx.ellipse(0, 2, 11, 15, 0, 0, Math.PI*2); ctx.fill();
+      // belly
+      ctx.fillStyle = '#C68B59';
+      ctx.beginPath(); ctx.ellipse(0, 5, 7, 9, 0, 0, Math.PI*2); ctx.fill();
+      // arms
+      const armSwing = Math.sin(this.armPhase) * 0.25;
+      ctx.strokeStyle = '#8B5E3C'; ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(-18, -26 + armSwing*10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, -7);  ctx.lineTo(18, -26 - armSwing*10); ctx.stroke();
+      // hands gripping
+      ctx.fillStyle = '#C68B59';
+      ctx.beginPath(); ctx.arc(-18, -27+armSwing*10, 4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18, -27-armSwing*10, 4, 0, Math.PI*2); ctx.fill();
+      // legs
+      ctx.strokeStyle = '#8B5E3C'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(-8, 30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, 14); ctx.lineTo(8, 30); ctx.stroke();
+      ctx.lineCap = 'butt';
+      // head
+      ctx.fillStyle = '#8B5E3C';
+      ctx.beginPath(); ctx.arc(0, -18, 11, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#C68B59';
+      ctx.beginPath(); ctx.ellipse(0, -16, 7, 6, 0, 0, Math.PI*2); ctx.fill();
+      // ears
+      ctx.fillStyle = '#8B5E3C';
+      ctx.beginPath(); ctx.arc(-11, -18, 5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(11, -18, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#C68B59';
+      ctx.beginPath(); ctx.arc(-11,-18,3,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(11,-18,3,0,Math.PI*2); ctx.fill();
+      // eyes
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-3.5,-20,3,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(3.5,-20,3,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-3.5,-20,1.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(3.5,-20,1.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- GIRAFFE (peeking from right) ---- */
+  class Giraffe {
+    constructor() { this.phase = 0; }
+    update() { this.phase += 0.005; }
+    draw() {
+      const peek = Math.sin(this.phase) * 0.5 + 0.5;
+      const px = W() - 10 + (1 - peek) * 90;
+      const py = H() * 0.29;
+      ctx.save(); ctx.translate(px, py);
+      // body
+      ctx.fillStyle = '#d4a843';
+      ctx.beginPath(); ctx.ellipse(-22, 44, 24, 32, 0, 0, Math.PI*2); ctx.fill();
+      // body spots
+      ctx.fillStyle = '#b8860b';
+      [[-30,34,9,7],[-12,48,8,6],[-26,58,10,8],[-8,36,6,5]].forEach(([bx,by,bw,bh]) => {
+        ctx.beginPath(); ctx.ellipse(bx,by,bw,bh,0.3,0,Math.PI*2); ctx.fill();
+      });
+      // legs (partial — just front two visible at edge)
+      ctx.fillStyle = '#c8983a';
+      ctx.fillRect(-14, 68, 10, 28); ctx.fillRect(-2, 70, 10, 28);
+      // hooves
+      ctx.fillStyle = '#555';
+      ctx.fillRect(-14, 94, 10, 4); ctx.fillRect(-2, 96, 10, 4);
+      // neck
+      ctx.fillStyle = '#d4a843';
+      ctx.beginPath(); ctx.moveTo(-16, 18); ctx.lineTo(-6, -52); ctx.lineTo(6, -50); ctx.lineTo(-2, 20); ctx.fill();
+      // neck spots
+      ctx.fillStyle = '#b8860b';
+      [[-10,2,4,6],[-4,-18,4,5],[-8,-38,3,5]].forEach(([nx,ny,nw,nh]) => {
+        ctx.beginPath(); ctx.ellipse(nx,ny,nw,nh,0.2,0,Math.PI*2); ctx.fill();
+      });
+      // head
+      ctx.fillStyle = '#d4a843';
+      ctx.beginPath(); ctx.ellipse(6, -60, 14, 11, 0.2, 0, Math.PI*2); ctx.fill();
+      // head spot
+      ctx.fillStyle = '#b8860b';
+      ctx.beginPath(); ctx.ellipse(4, -58, 6, 5, 0.1, 0, Math.PI*2); ctx.fill();
+      // ossicones
+      ctx.fillStyle = '#8B5E3C';
+      ctx.fillRect(-1, -73, 3.5, 12); ctx.fillRect(7, -71, 3.5, 11);
+      ctx.beginPath(); ctx.arc(-0.5, -73, 4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, -71, 4, 0, Math.PI*2); ctx.fill();
+      // eye
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(12, -61, 4, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(12, -61, 2.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(13, -62, 1, 0, Math.PI*2); ctx.fill();
+      // eyelashes
+      ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
+      [10,12,14].forEach(ex => { ctx.beginPath(); ctx.moveTo(ex,-57); ctx.lineTo(ex-1,-54); ctx.stroke(); });
+      // nose
+      ctx.fillStyle = '#c08040';
+      ctx.beginPath(); ctx.ellipse(18, -57, 5, 4, 0.3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#7a4a10';
+      ctx.beginPath(); ctx.arc(16,-56,1.5,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(20,-57,1.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- FLAMINGO ---- */
+  class Flamingo {
+    constructor(xFrac, yFrac) {
+      this.xFrac = xFrac; this.yFrac = yFrac;
+      this.legPhase = 0; this.neckPhase = 0;
+      this.oneLegged = true; this.legTimer = 200;
+    }
+    update() {
+      this.legPhase += 0.04;
+      this.neckPhase += 0.018;
+      this.legTimer--;
+      if (this.legTimer <= 0) { this.oneLegged = !this.oneLegged; this.legTimer = 150 + Math.random()*200; }
+    }
+    draw() {
+      const x = this.xFrac * W(), y = this.yFrac * H();
+      const lp = this.legPhase;
+      ctx.save(); ctx.translate(x, y);
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.1)';
+      ctx.beginPath(); ctx.ellipse(0, 50, 16, 4, 0, 0, Math.PI*2); ctx.fill();
+      // standing leg
+      ctx.strokeStyle = '#de8fa0'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-2, 12); ctx.lineTo(-2, 48); ctx.stroke();
+      // foot
+      ctx.strokeStyle = '#c0607a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-2,48); ctx.lineTo(-10,54); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-2,48); ctx.lineTo(6,54); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-2,48); ctx.lineTo(-2,56); ctx.stroke();
+      if (!this.oneLegged) {
+        // lifted leg
+        const liftAngle = Math.sin(lp) * 0.5;
+        ctx.save(); ctx.translate(4, 20); ctx.rotate(liftAngle);
+        ctx.strokeStyle = '#de8fa0'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, 24); ctx.stroke();
+        ctx.strokeStyle = '#c0607a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0,24); ctx.lineTo(6,30); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.lineCap = 'butt';
+      // body
+      ctx.fillStyle = '#ffb6c1';
+      ctx.beginPath(); ctx.ellipse(0, 2, 16, 12, 0, 0, Math.PI*2); ctx.fill();
+      // wing fold
+      ctx.fillStyle = '#ff8fa3';
+      ctx.beginPath(); ctx.ellipse(0, 4, 11, 8, 0.25, 0, Math.PI*2); ctx.fill();
+      // wing tip (black)
+      ctx.fillStyle = '#222';
+      ctx.beginPath(); ctx.ellipse(8, 8, 5, 3, 0.4, 0, Math.PI*2); ctx.fill();
+      // neck
+      const nk = Math.sin(this.neckPhase) * 5;
+      ctx.strokeStyle = '#ffb6c1'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(4, -8); ctx.bezierCurveTo(8+nk, -18, 11+nk, -30, 9+nk, -40); ctx.stroke();
+      ctx.lineCap = 'butt';
+      // head
+      ctx.fillStyle = '#ffb6c1';
+      ctx.beginPath(); ctx.arc(9+nk, -42, 8, 0, Math.PI*2); ctx.fill();
+      // beak (bent — flamingo style)
+      ctx.fillStyle = '#ff6b9d';
+      ctx.beginPath(); ctx.moveTo(16+nk,-42); ctx.bezierCurveTo(24+nk,-38,24+nk,-34,18+nk,-33); ctx.lineTo(16+nk,-36); ctx.bezierCurveTo(22+nk,-37,22+nk,-40,14+nk,-44); ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.moveTo(18+nk,-33); ctx.bezierCurveTo(22+nk,-33,23+nk,-34,21+nk,-36); ctx.lineTo(18+nk,-36); ctx.fill();
+      // eye
+      ctx.fillStyle = '#ff4500'; ctx.beginPath(); ctx.arc(14+nk,-44,2.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(14+nk,-44,1.2,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- FROG ---- */
+  class Frog {
+    constructor(xFrac, yFrac) {
+      this.xFrac = xFrac; this.yFrac = yFrac;
+      this.dy = 0; this.vy = 0;
+      this.jumping = false; this.timer = 80 + Math.random()*80;
+      this.dir = 1;
+    }
+    update() {
+      this.timer--;
+      if (this.timer <= 0 && !this.jumping) {
+        this.jumping = true; this.vy = -7 - Math.random()*3;
+        this.timer = 100 + Math.random()*100;
+        if (Math.random() < 0.4) this.dir *= -1;
+      }
+      if (this.jumping) {
+        this.dy += this.vy; this.vy += 0.45;
+        if (this.dy >= 0) { this.dy = 0; this.jumping = false; this.vy = 0; }
+      }
+    }
+    draw() {
+      const x = this.xFrac * W(), y = this.yFrac * H();
+      const squat = this.jumping ? 1.18 : 1.0;
+      ctx.save(); ctx.translate(x, y + this.dy);
+      if (this.dir < 0) ctx.scale(-1,1);
+      ctx.scale(1, squat);
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.ellipse(0, 14 / squat, 16, 4 / squat, 0, 0, Math.PI*2); ctx.fill();
+      // back legs
+      const legSpread = this.jumping ? 1.0 : 0.25;
+      ctx.fillStyle = '#3d8020';
+      ctx.beginPath(); ctx.moveTo(-8,8); ctx.bezierCurveTo(-22,14+legSpread*14,-28,12+legSpread*10,-26,6); ctx.lineTo(-14,4); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(8,8);  ctx.bezierCurveTo(22,14+legSpread*14,28,12+legSpread*10,26,6);  ctx.lineTo(14,4); ctx.fill();
+      // feet
+      ctx.fillStyle = '#2d6018';
+      [-26,26].forEach(fx => {
+        ctx.beginPath(); ctx.ellipse(fx * (this.dir < 0 ? -1 : 1), 7, 8, 3.5, 0.2, 0, Math.PI*2); ctx.fill();
+      });
+      // front legs
+      ctx.fillStyle = '#3d8020';
+      ctx.beginPath(); ctx.moveTo(-7,4); ctx.lineTo(-16, 10); ctx.lineTo(-14,14); ctx.lineTo(-5,7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7,4);  ctx.lineTo(16,10);  ctx.lineTo(14,14);  ctx.lineTo(5,7);  ctx.fill();
+      // body
+      ctx.fillStyle = '#4c9a2a';
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 12, 0, 0, Math.PI*2); ctx.fill();
+      // belly
+      ctx.fillStyle = '#8bc34a';
+      ctx.beginPath(); ctx.ellipse(0, 4, 9, 7, 0, 0, Math.PI*2); ctx.fill();
+      // stripe
+      ctx.fillStyle = '#3d8020';
+      ctx.beginPath(); ctx.moveTo(-4,-10); ctx.lineTo(4,-10); ctx.lineTo(3,10); ctx.lineTo(-3,10); ctx.fill();
+      // eyes
+      [[-8,-8],[8,-8]].forEach(([ex,ey]) => {
+        ctx.fillStyle = '#4c9a2a'; ctx.beginPath(); ctx.arc(ex,ey,7,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(ex,ey,4.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex,ey,2.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(ex+1,ey-1,1,0,Math.PI*2); ctx.fill();
+      });
+      // mouth
+      ctx.strokeStyle = '#2d6018'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-6, 4); ctx.quadraticCurveTo(0,8,6,4); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ---- PARROT ---- */
+  class Parrot {
+    constructor(xFrac, yFrac) {
+      this.xFrac = xFrac; this.yFrac = yFrac;
+      this.hopPhase = 0; this.flapPhase = 0;
+    }
+    update() { this.hopPhase += 0.05; this.flapPhase += 0.18; }
+    draw() {
+      const x = this.xFrac * W(), y = this.yFrac * H();
+      const hop = Math.sin(this.hopPhase) * 6;
+      const fw = Math.abs(Math.sin(this.flapPhase)) * 14;
+      ctx.save(); ctx.translate(x, y + hop);
+      // tail feathers
+      ctx.fillStyle = '#1565c0';
+      ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(-8,28); ctx.lineTo(-4,26); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(0,30); ctx.lineTo(4,27); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(8,26); ctx.lineTo(4,24); ctx.fill();
+      ctx.fillStyle = '#42a5f5';
+      ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(-6,26); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(6,24); ctx.fill();
+      // wing (flapping)
+      ctx.fillStyle = '#2e7d32';
+      ctx.beginPath(); ctx.moveTo(-4,-2); ctx.bezierCurveTo(-4-fw,-10,-8-fw,-4,-6-fw,8); ctx.lineTo(-2,8); ctx.fill();
+      ctx.fillStyle = '#388e3c';
+      ctx.beginPath(); ctx.moveTo(-4,-2); ctx.bezierCurveTo(-2-fw*0.7,-8,-6-fw*0.7,-2,-4-fw*0.7,7); ctx.lineTo(-2,7); ctx.fill();
+      // wing highlights (feather edges)
+      ctx.fillStyle = '#66bb6a';
+      ctx.beginPath(); ctx.moveTo(-4,-2); ctx.bezierCurveTo(-1-fw*0.5,-6,-4-fw*0.5,0,-3-fw*0.5,6); ctx.lineTo(-2,6); ctx.fill();
+      // body
+      ctx.fillStyle = '#4caf50';
+      ctx.beginPath(); ctx.ellipse(0, 1, 11, 15, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#81c784';
+      ctx.beginPath(); ctx.ellipse(0, 4, 6, 9, 0, 0, Math.PI*2); ctx.fill();
+      // feet
+      ctx.strokeStyle = '#795548'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4,14); ctx.lineTo(-7,20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-4,14); ctx.lineTo(-2,21); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4,14); ctx.lineTo(7,20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4,14); ctx.lineTo(2,21); ctx.stroke();
+      ctx.lineCap = 'butt';
+      // head
+      ctx.fillStyle = '#f44336';
+      ctx.beginPath(); ctx.arc(0, -16, 10, 0, Math.PI*2); ctx.fill();
+      // cheek patch
+      ctx.fillStyle = '#ff8a80';
+      ctx.beginPath(); ctx.ellipse(6,-16,5,4,0.3,0,Math.PI*2); ctx.fill();
+      // beak
+      ctx.fillStyle = '#f57f17';
+      ctx.beginPath(); ctx.moveTo(6,-15); ctx.lineTo(16,-12); ctx.lineTo(6,-10); ctx.fill();
+      ctx.fillStyle = '#e65100';
+      ctx.beginPath(); ctx.moveTo(6,-15); ctx.lineTo(16,-13); ctx.lineTo(16,-12); ctx.lineTo(6,-13); ctx.fill();
+      // eye ring
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-2,-18,4,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-2,-18,2.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(-1,-19,1,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- BUTTERFLY ---- */
+  class Butterfly {
+    constructor(xFrac, yFrac, c1, c2, c3) {
+      this.xFrac = xFrac; this.yFrac = yFrac;
+      this.wx = xFrac * window.innerWidth; this.wy = yFrac * window.innerHeight;
+      this.c1 = c1; this.c2 = c2; this.c3 = c3;
+      this.driftPhase = Math.random() * Math.PI * 2;
+      this.flapPhase = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.driftPhase += 0.016;
+      this.flapPhase += 0.14;
+      const bx = this.xFrac * W(), by = this.yFrac * H();
+      this.wx = bx + Math.sin(this.driftPhase * 0.7) * 40;
+      this.wy = by + Math.sin(this.driftPhase * 1.1) * 24;
+    }
+    draw() {
+      const fw = Math.abs(Math.sin(this.flapPhase));
+      ctx.save(); ctx.translate(this.wx, this.wy);
+      // upper wings
+      ctx.fillStyle = this.c1;
+      ctx.beginPath(); ctx.ellipse(-fw*14, -7, fw*14, 10, -0.3, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(fw*14, -7, fw*14, 10, 0.3, 0, Math.PI*2); ctx.fill();
+      // wing pattern
+      ctx.fillStyle = this.c2;
+      ctx.beginPath(); ctx.ellipse(-fw*9,-8,fw*7,6,-0.3,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(fw*9,-8,fw*7,6,0.3,0,Math.PI*2); ctx.fill();
+      // lower wings
+      ctx.fillStyle = this.c1;
+      ctx.beginPath(); ctx.ellipse(-fw*10, 5, fw*10, 7, 0.2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(fw*10, 5, fw*10, 7, -0.2, 0, Math.PI*2); ctx.fill();
+      // dots on lower wings
+      ctx.fillStyle = this.c3;
+      ctx.beginPath(); ctx.arc(-fw*8,6,fw*3,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(fw*8,6,fw*3,0,Math.PI*2); ctx.fill();
+      // body
+      ctx.fillStyle = '#222';
+      ctx.beginPath(); ctx.ellipse(0, 0, 2, 9, 0, 0, Math.PI*2); ctx.fill();
+      // antennae
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-2,-8); ctx.lineTo(-7,-16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2,-8);  ctx.lineTo(7,-16); ctx.stroke();
+      ctx.fillStyle = this.c2;
+      ctx.beginPath(); ctx.arc(-7,-16,2.5,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7,-16,2.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---- INIT ---- */
+  const birds = [
+    new Bird(W()*0.12, H()*0.10, 10, 0.75, 1, 0),
+    new Bird(W()*0.58, H()*0.07, 8, 0.52, -1, 1.5),
+    new Bird(W()*0.82, H()*0.14, 7, 0.90, 1, 3),
+    new Bird(W()*0.28, H()*0.18, 9, 0.62, -1, 0.8),
+    new Bird(W()*0.66, H()*0.21, 7, 0.55, 1, 5.5),
+    new Bird(W()*0.44, H()*0.09, 8, 0.80, 1, 2.2),
+  ];
+
+  const animals = [
+    new RoamingAnimal('lion',     0.12, 0.78, 1,  0.42),
+    new RoamingAnimal('elephant', 0.76, 0.80, -1, 0.28),
+    new RoamingAnimal('zebra',    0.44, 0.79, 1,  0.36),
+  ];
+
+  const monkey   = new Monkey(0.04, 0.22);
+  const giraffe  = new Giraffe();
+  const flamingo = new Flamingo(0.84, 0.73);
+  const frog     = new Frog(0.88, 0.77);
+  const parrot   = new Parrot(0.15, 0.55);
+
+  const butterflies = [
+    new Butterfly(0.14, 0.46, '#ff69b4', '#ff1493', '#ff8fa3'),
+    new Butterfly(0.80, 0.40, '#ff8c00', '#ffd700', '#fff176'),
+    new Butterfly(0.24, 0.56, '#9c27b0', '#e040fb', '#ce93d8'),
+    new Butterfly(0.60, 0.48, '#00bcd4', '#4dd0e1', '#b2ebf2'),
+  ];
+
+  let t = 0;
+
+  function loop() {
+    t++;
+    ctx.clearRect(0, 0, W(), H());
+
+    drawSun(t);
+
+    clouds.forEach(c => {
+      c.x += c.speed * W();
+      if (c.x > W() * 1.15) c.x = -150;
+      drawCloud(c.x, c.yFrac * H(), c.w);
+    });
+
+    drawGround();
+
+    drawTree(W()*0.04, H()*0.67, 1.1);
+    drawTree(W()*0.93, H()*0.69, 0.95);
+    drawTree(W()*0.10, H()*0.73, 0.78);
+    drawTree(W()*0.88, H()*0.75, 0.66);
+
+    drawWaterfall(t);
+
+    animals.forEach(a => { a.update(); a.draw(); });
+    monkey.update();   monkey.draw();
+    giraffe.update();  giraffe.draw();
+    flamingo.update(); flamingo.draw();
+    frog.update();     frog.draw();
+    parrot.update();   parrot.draw();
+    butterflies.forEach(b => { b.update(); b.draw(); });
+    birds.forEach(b => { b.update(); b.draw(); });
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// =============================================
+//  AUTH CONFIG — point to your backend
+// =============================================
+const API_BASE = 'http://localhost:3000/api';
+
+// ─── Session helpers ───
+function saveSession(u) { sessionStorage.setItem('dodu_user', JSON.stringify(u)); }
+function getSession()   { try { return JSON.parse(sessionStorage.getItem('dodu_user')); } catch(e) { return null; } }
+function clearSession() { sessionStorage.removeItem('dodu_user'); }
+
+// ─── Banner ───
+function showBanner(msg, type) {
+  const b = document.getElementById('authBanner');
+  b.className = 'auth-banner ' + type;
+  b.textContent = msg;
+  clearTimeout(b._t);
+  b._t = setTimeout(() => { b.className = 'auth-banner'; }, 4500);
+}
+function hideBanner() { document.getElementById('authBanner').className = 'auth-banner'; }
+
+// ─── Tab switcher ───
+function switchTab(tab) {
+  hideBanner();
+  ['panelLogin','panelRegister','panelForgot','panelProfile'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('authTabs').style.display = 'flex';
+
+  if (tab === 'login')    { document.getElementById('panelLogin').style.display    = ''; document.getElementById('tabLogin').classList.add('active'); }
+  if (tab === 'register') { document.getElementById('panelRegister').style.display = ''; document.getElementById('tabRegister').classList.add('active'); initCarousel(); }
+  if (tab === 'forgot')   { document.getElementById('panelForgot').style.display   = ''; document.getElementById('authTabs').style.display = 'none'; }
+  if (tab === 'profile')  { document.getElementById('panelProfile').style.display  = ''; document.getElementById('authTabs').style.display = 'none'; }
+}
+
+// =============================================
+//  AVATAR CAROUSEL
+// =============================================
+let carouselPage = 0;
+const CAROUSEL_VISIBLE = 5;
+
+function initCarousel() {
+  const track = document.getElementById('carouselTrack');
+  const outer = document.getElementById('carouselOuter');
+  const btns  = track.querySelectorAll('.avatar-btn');
+  const total = btns.length;
+  const pages = Math.ceil(total / CAROUSEL_VISIBLE);
+
+  // Size each button to exactly 1/5 of outer width
+  const btnSize = Math.floor(outer.clientWidth / CAROUSEL_VISIBLE) - 8;
+  btns.forEach(b => {
+    b.style.minWidth  = btnSize + 'px';
+    b.style.width     = btnSize + 'px';
+    b.style.height    = btnSize + 'px';
+    b.style.fontSize  = Math.floor(btnSize * 0.52) + 'px';
+    b.style.flexShrink = '0';
+  });
+
+  // Build dots
+  const dotsEl = document.getElementById('carouselDots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < pages; i++) {
+    const d = document.createElement('span');
+    d.className = 'avatar-carousel-dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => carouselGoTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  carouselPage = 0;
+  carouselGoTo(0);
+}
+
+function carouselGoTo(page) {
+  const track  = document.getElementById('carouselTrack');
+  const outer  = document.getElementById('carouselOuter');
+  const btns   = track.querySelectorAll('.avatar-btn');
+  const total  = btns.length;
+  const pages  = Math.ceil(total / CAROUSEL_VISIBLE);
+  const btnW   = btns[0] ? btns[0].offsetWidth + 8 : 0;
+
+  page = Math.max(0, Math.min(page, pages - 1));
+  carouselPage = page;
+
+  const offset = page * CAROUSEL_VISIBLE * btnW;
+  track.style.transform = `translateX(-${offset}px)`;
+
+  // Update arrows
+  document.getElementById('carouselLeft').classList.toggle('disabled',  page === 0);
+  document.getElementById('carouselRight').classList.toggle('disabled', page >= pages - 1);
+
+  // Update dots
+  document.querySelectorAll('.avatar-carousel-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === page);
+  });
+}
+
+function carouselScroll(dir) {
+  carouselGoTo(carouselPage + dir);
+}
+
+// ─── Avatar picker ───
+function pickAvatar(btn, emoji) {
+  document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('mascot').textContent = emoji;
+}
+
+// ─── Gender picker ───
+function pickGender(btn) {
+  document.querySelectorAll('.gender-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('gender-msg').textContent = '';
+  document.getElementById('gender-msg').className = 'field-msg';
+}
+
+// ─── DOB validator ───
+function validateDOB() {
+  const val = document.getElementById('reg-dob').value;
+  const msg = document.getElementById('dob-msg');
+  if (!val) { msg.className = 'field-msg'; msg.textContent = ''; return false; }
+  const dob  = new Date(val);
+  const now  = new Date();
+  const age  = (now - dob) / (1000 * 60 * 60 * 24 * 365.25);
+  if (age < 2 || age > 99) {
+    msg.className = 'field-msg err';
+    msg.textContent = '⚠️ Child age must be between 2 and 99 years.';
+    document.getElementById('reg-dob').classList.add('error');
+    return false;
+  }
+  msg.className = 'field-msg ok';
+  msg.textContent = `✅ Age: ${Math.floor(age)} years old`;
+  document.getElementById('reg-dob').classList.remove('error');
+  document.getElementById('reg-dob').classList.add('ok');
+  return true;
+}
+
+// Set max DOB to today on page load
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  const dobEl = document.getElementById('reg-dob');
+  if (dobEl) dobEl.setAttribute('max', today);
+});
+
+// ─── Digit filter ───
+function filterDigits(input) {
+  input.value = input.value.replace(/\D/g, '').slice(0, 10);
+}
+
+// ─── Live validation for register panel ───
+function liveCheckReg(field) {
+  if (field === 'username') {
+    const inp  = document.getElementById('reg-username');
+    const val  = inp.value.trim();
+    const msg  = document.getElementById('username-msg');
+    const icon = document.getElementById('username-icon');
+    inp.classList.remove('error', 'ok');
+    if (!val) { msg.className = 'field-msg'; msg.textContent = ''; icon.textContent = '✏️'; return; }
+    if (val.length < 3) { msg.className = 'field-msg err'; msg.textContent = '⚠️ Need at least 3 characters!'; icon.textContent = '❌'; inp.classList.add('error'); }
+    else { msg.className = 'field-msg ok'; msg.textContent = '✅ Cool name!'; icon.textContent = '✅'; inp.classList.add('ok'); }
+  }
+  if (field === 'mobile') {
+    const inp  = document.getElementById('reg-mobile');
+    const val  = inp.value.trim();
+    const msg  = document.getElementById('mobile-msg');
+    const icon = document.getElementById('mobile-icon');
+    inp.classList.remove('error', 'ok');
+    if (!val) { msg.className = 'field-msg'; msg.textContent = ''; icon.textContent = '📱'; return; }
+    if (!/^[6-9]\d{9}$/.test(val)) {
+      if (val.length < 10) { msg.className = 'field-msg'; msg.textContent = ''; icon.textContent = '📱'; }
+      else { msg.className = 'field-msg err'; msg.textContent = '⚠️ Enter a valid 10-digit mobile!'; icon.textContent = '❌'; inp.classList.add('error'); }
+    } else {
+      msg.className = 'field-msg ok'; msg.textContent = '✅ Looks great!'; icon.textContent = '✅'; inp.classList.add('ok');
+    }
+  }
+}
+
+function resetUsername() {
+  const inp = document.getElementById('reg-username');
+  inp.value = ''; inp.classList.remove('error', 'ok');
+  document.getElementById('username-msg').textContent = '';
+  document.getElementById('username-msg').className = 'field-msg';
+  document.getElementById('username-icon').textContent = '✏️';
+  inp.focus();
+}
+
+// ─── Ripple ───
+function addRipple(e, btn) {
+  const rect = btn.getBoundingClientRect();
+  const rip  = document.createElement('span');
+  const size = Math.max(rect.width, rect.height);
+  rip.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+  rip.classList.add('ripple');
+  btn.appendChild(rip);
+  setTimeout(() => rip.remove(), 600);
+}
+
+// ─── API helper ───
+async function apiCall(endpoint, body) {
+  const res = await fetch(API_BASE + endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+// ─── REGISTER ───
+async function handleRegister(e) {
+  const btn = document.getElementById('regBtn');
+  addRipple(e, btn);
+  hideBanner();
+
+  const uname    = document.getElementById('reg-username').value.trim();
+  const mobile   = document.getElementById('reg-mobile').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const dob      = document.getElementById('reg-dob').value;
+  const genderBtn = document.querySelector('.gender-pill.active');
+  const gender   = genderBtn ? genderBtn.dataset.gender : '';
+  const avatar   = document.querySelector('.avatar-btn.active')?.dataset.avatar || '🦁';
+
+  let valid = true;
+
+  if (!gender) {
+    document.getElementById('gender-msg').className = 'field-msg err';
+    document.getElementById('gender-msg').textContent = '⚠️ Please select child\'s gender!';
+    valid = false;
+  }
+  if (!dob || !validateDOB()) {
+    if (!dob) {
+      document.getElementById('dob-msg').className = 'field-msg err';
+      document.getElementById('dob-msg').textContent = '⚠️ Please enter child\'s date of birth!';
+    }
+    valid = false;
+  }
+  if (!uname || uname.length < 3) {
+    document.getElementById('reg-username').classList.add('error');
+    document.getElementById('username-msg').className = 'field-msg err';
+    document.getElementById('username-msg').textContent = uname ? '⚠️ Need at least 3 characters!' : '⚠️ Please enter your explorer name!';
+    valid = false;
+  }
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    document.getElementById('reg-mobile').classList.add('error');
+    document.getElementById('mobile-msg').className = 'field-msg err';
+    document.getElementById('mobile-msg').textContent = mobile ? '⚠️ Enter a valid 10-digit mobile!' : '⚠️ Please enter parent\'s mobile number!';
+    valid = false;
+  }
+  if (!password || password.length < 6) {
+    document.getElementById('reg-password').classList.add('error');
+    document.getElementById('reg-pass-msg').className = 'field-msg err';
+    document.getElementById('reg-pass-msg').textContent = '⚠️ Password must be at least 6 characters!';
+    valid = false;
+  }
+  if (!valid) return;
+
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> Creating…'; btn.disabled = true;
+  try {
+    const data = await apiCall('/register', { explorerName: uname, mobile, password, avatar, gender, dateOfBirth: dob });
+    if (data.success) {
+      saveSession({ userId: data.userId, explorerName: uname, mobile, avatar, gender, dateOfBirth: dob });
+      openSuccessOverlay(uname, avatar, 'registered');
+    } else {
+      showBanner(data.message || '❌ Registration failed.', 'err');
+    }
+  } catch (_) {
+    showBanner('⚠️ Cannot reach server. Make sure the backend is running.', 'info');
+  } finally { btn.innerHTML = orig; btn.disabled = false; }
+}
+
+// ─── LOGIN ───
+async function handleLogin(e) {
+  const btn = document.getElementById('enterBtn');
+  addRipple(e, btn);
+  hideBanner();
+
+  const mobile   = document.getElementById('login-mobile').value.trim();
+  const password = document.getElementById('login-password').value;
+  let valid = true;
+
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    document.getElementById('login-mobile').classList.add('error');
+    document.getElementById('login-mobile-msg').className = 'field-msg err';
+    document.getElementById('login-mobile-msg').textContent = mobile ? '⚠️ Enter a valid 10-digit mobile!' : '⚠️ Please enter mobile number!';
+    valid = false;
+  }
+  if (!password) {
+    document.getElementById('login-password').classList.add('error');
+    document.getElementById('login-pass-msg').className = 'field-msg err';
+    document.getElementById('login-pass-msg').textContent = '⚠️ Please enter your password!';
+    valid = false;
+  }
+  if (!valid) return;
+
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> Logging in…'; btn.disabled = true;
+  try {
+    const data = await apiCall('/login', { mobile, password });
+    if (data.success) {
+      saveSession({ userId: data.userId, explorerName: data.explorerName, mobile, avatar: data.avatar || '🦁', gender: data.gender || '', dateOfBirth: data.dateOfBirth || '' });
+      openSuccessOverlay(data.explorerName, data.avatar || '🦁', 'login');
+    } else {
+      showBanner(data.message || '❌ Login failed.', 'err');
+    }
+  } catch (_) {
+    showBanner('⚠️ Cannot reach server. Make sure the backend is running.', 'info');
+  } finally { btn.innerHTML = orig; btn.disabled = false; }
+}
+
+// ─── FORGOT PASSWORD ───
+async function handleForgotPassword(e) {
+  hideBanner();
+  const mobile   = document.getElementById('forgot-mobile').value.trim();
+  const password = document.getElementById('forgot-password').value;
+  if (!/^[6-9]\d{9}$/.test(mobile)) { showBanner('⚠️ Enter a valid 10-digit mobile number!', 'err'); return; }
+  if (!password || password.length < 6) { showBanner('⚠️ New password must be at least 6 characters!', 'err'); return; }
+  try {
+    const data = await apiCall('/forgot-password', { mobile, newPassword: password });
+    if (data.success) {
+      showBanner('✅ Password reset! Please login with your new password.', 'ok');
+      setTimeout(() => switchTab('login'), 2000);
+    } else { showBanner(data.message || '❌ Could not reset password.', 'err'); }
+  } catch (_) { showBanner('⚠️ Cannot reach server.', 'info'); }
+}
+
+// ─── PROFILE UPDATE ───
+async function handleProfileUpdate(e) {
+  hideBanner();
+  const session  = getSession();
+  if (!session) { switchTab('login'); return; }
+  const uname    = document.getElementById('profile-username').value.trim();
+  const password = document.getElementById('profile-password').value;
+  if (!uname || uname.length < 3) {
+    document.getElementById('profile-update-msg').className = 'field-msg err';
+    document.getElementById('profile-update-msg').textContent = '⚠️ Explorer name must be at least 3 characters!';
+    return;
+  }
+  try {
+    const body = { userId: session.userId, explorerName: uname };
+    if (password) body.newPassword = password;
+    const data = await apiCall('/update-profile', body);
+    if (data.success) {
+      session.explorerName = uname; saveSession(session);
+      document.getElementById('profile-welcome').textContent = `Hi, ${uname}! 🎉`;
+      document.getElementById('profile-update-msg').className = 'field-msg ok';
+      document.getElementById('profile-update-msg').textContent = '✅ Profile updated!';
+      document.getElementById('profile-password').value = '';
+    } else {
+      document.getElementById('profile-update-msg').className = 'field-msg err';
+      document.getElementById('profile-update-msg').textContent = data.message || '❌ Update failed.';
+    }
+  } catch (_) {
+    document.getElementById('profile-update-msg').className = 'field-msg err';
+    document.getElementById('profile-update-msg').textContent = '⚠️ Cannot reach server.';
+  }
+}
+
+// ─── LOGOUT ───
+function handleLogout() {
+  stopTimeTracker();
+  clearSession();
+  document.getElementById('mascot').textContent = '🦁';
+  document.getElementById('timeWidget').classList.remove('show');
+  switchTab('login');
+  showBanner('👋 Logged out. See you next time, Explorer!', 'info');
+}
+
+// ─── SUCCESS OVERLAY ───
+function openSuccessOverlay(name, avatar, mode) {
+  document.getElementById('mascot').textContent = avatar;
+  document.getElementById('successEmoji').textContent = avatar;
+  document.getElementById('successTitle').textContent =
+    mode === 'registered' ? `Welcome, ${name}! 🎉` : `Welcome back, ${name}! 🎉`;
+  document.getElementById('successMsg').textContent =
+    mode === 'registered'
+      ? `Your DoDU ${avatar} is ready! Get ready for the adventure!`
+      : `Great to see you again! Your ${avatar} adventure continues!`;
+  document.getElementById('successOverlay').classList.add('show');
+  launchConfetti();
+
+  const s = getSession();
+  document.getElementById('profile-avatar').textContent  = avatar;
+  document.getElementById('profile-welcome').textContent = `Hi, ${name}! 🎉`;
+  document.getElementById('profile-mobile-display').textContent = `📱 ${s?.mobile || ''}`;
+  document.getElementById('profile-username').value = name;
+  document.getElementById('profile-password').value = '';
+  document.getElementById('profile-update-msg').textContent = '';
+}
+
+function closeSuccess() {
+  document.getElementById('successOverlay').classList.remove('show');
+  stopConfetti();
+  switchTab('profile');
+  startTimeTracker();
+}
+
+// =============================================
+//  TIME TRACKER
+// =============================================
+let _timeInterval   = null;
+let _sessionStart   = null;   // ms — when this tab session started
+let _totalPrevSecs  = 0;      // seconds already stored from prior sessions today + all time
+
+function fmtTime(secs) {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m ${s}s`;
+}
+
+function todayKey(userId) { return `dodu_today_${userId}_${new Date().toISOString().slice(0,10)}`; }
+function totalKey(userId) { return `dodu_total_${userId}`; }
+
+function startTimeTracker() {
+  const s = getSession();
+  if (!s) return;
+
+  _sessionStart = Date.now();
+
+  // Load stored seconds
+  const todaySaved = parseInt(localStorage.getItem(todayKey(s.userId)) || '0', 10);
+  const totalSaved = parseInt(localStorage.getItem(totalKey(s.userId)) || '0', 10);
+  _totalPrevSecs  = totalSaved;
+
+  document.getElementById('timeWidget').classList.add('show');
+
+  clearInterval(_timeInterval);
+  _timeInterval = setInterval(() => {
+    const elapsed    = Math.floor((Date.now() - _sessionStart) / 1000);
+    const todaySecs  = todaySaved + elapsed;
+    const totalSecs  = totalSaved + elapsed;
+
+    document.getElementById('tw-today').textContent = fmtTime(todaySecs);
+    document.getElementById('tw-total').textContent = fmtTime(totalSecs);
+
+    // Save every 10s
+    if (elapsed % 10 === 0) {
+      localStorage.setItem(todayKey(s.userId), todaySecs);
+      localStorage.setItem(totalKey(s.userId), totalSecs);
+    }
+  }, 1000);
+
+  // Also sync to backend every 60s
+  setInterval(() => {
+    const s2 = getSession();
+    if (!s2) return;
+    const elapsed   = Math.floor((Date.now() - _sessionStart) / 1000);
+    const todaySecs = parseInt(localStorage.getItem(todayKey(s2.userId)) || '0', 10) + elapsed;
+    const totalSecs = parseInt(localStorage.getItem(totalKey(s2.userId)) || '0', 10) + elapsed;
+    apiCall('/update-time', { userId: s2.userId, todaySeconds: todaySecs, totalSeconds: totalSecs }).catch(() => {});
+  }, 60000);
+}
+
+function stopTimeTracker() {
+  clearInterval(_timeInterval);
+  _timeInterval = null;
+  // Final save
+  const s = getSession();
+  if (!s || !_sessionStart) return;
+  const elapsed   = Math.floor((Date.now() - _sessionStart) / 1000);
+  const todaySaved = parseInt(localStorage.getItem(todayKey(s.userId)) || '0', 10);
+  const totalSaved = parseInt(localStorage.getItem(totalKey(s.userId)) || '0', 10);
+  localStorage.setItem(todayKey(s.userId), todaySaved + elapsed);
+  localStorage.setItem(totalKey(s.userId), totalSaved + elapsed);
+}
+
+// Save on page unload
+window.addEventListener('beforeunload', stopTimeTracker);
+
+// ─── CONFETTI (identical to original) ───
+let confettiAnim, confettiParts = [];
+const COLORS = ['#F4845F','#FF6B9D','#FFD166','#52b788','#87CEEB','#b5ead7','#ffc8dd'];
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const ctx2 = canvas.getContext('2d');
+  confettiParts = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width, y: -20 - Math.random() * 200,
+    r: 5 + Math.random() * 8,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    vx: (Math.random() - 0.5) * 4, vy: 3 + Math.random() * 4,
+    rot: Math.random() * 360, rSpeed: (Math.random() - 0.5) * 8
+  }));
+  function draw() {
+    ctx2.clearRect(0, 0, canvas.width, canvas.height);
+    confettiParts.forEach(p => {
+      ctx2.save(); ctx2.translate(p.x, p.y); ctx2.rotate(p.rot * Math.PI / 180);
+      ctx2.fillStyle = p.color; ctx2.fillRect(-p.r/2, -p.r/4, p.r, p.r/2);
+      ctx2.restore();
+      p.x += p.vx; p.y += p.vy; p.rot += p.rSpeed;
+      if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; }
+    });
+    confettiAnim = requestAnimationFrame(draw);
+  }
+  draw();
+}
+function stopConfetti() {
+  if (confettiAnim) cancelAnimationFrame(confettiAnim);
+  const ctx2 = document.getElementById('confettiCanvas').getContext('2d');
+  ctx2.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', () => {
+  const c = document.getElementById('confettiCanvas');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+});
+
+// ─── Restore session on page load ───
+(function() {
+  const s = getSession();
+  if (s) {
+    document.getElementById('mascot').textContent = s.avatar || '🦁';
+    document.getElementById('profile-avatar').textContent  = s.avatar || '🦁';
+    document.getElementById('profile-welcome').textContent = `Hi, ${s.explorerName}! 🎉`;
+    document.getElementById('profile-mobile-display').textContent = `📱 ${s.mobile}`;
+    document.getElementById('profile-username').value = s.explorerName;
+    switchTab('profile');
+    startTimeTracker();
+  } else {
+    switchTab('login');
+  }
+})();
+</script>
+</body>
+</html>
